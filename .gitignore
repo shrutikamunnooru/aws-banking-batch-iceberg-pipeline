@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+*.env
+!config/example.env
+.DS_Store
+.vscode/
+.idea/
+
+# Large local sample data — regenerate with data_generator/generate_banking_data.py
+sample_data/
+
+mwaa_execution_role_extra_policy.json

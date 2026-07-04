@@ -1,0 +1,68 @@
+<svg viewBox="0 0 900 780" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>Banking batch Iceberg pipeline architecture</title>
+<desc>Daily banking batch files land in S3 raw zone. An Airflow DAG orchestrates EMR Serverless PySpark jobs that validate, transform, and load data into Iceberg tables in the Glue Data Catalog, moving through raw, validated, and staging S3 zones. Analytics summary tables are queried via Athena.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+</marker>
+</defs>
+
+<rect x="0" y="0" width="900" height="780" fill="#ffffff"/>
+
+<rect x="330" y="16" width="240" height="56" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="450" y="40" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f2328">Daily Batch Files</text>
+<text x="450" y="59" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#57606a">customers, accounts, txns +4 more</text>
+
+<line x1="450" y1="72" x2="450" y2="100" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<rect x="330" y="103" width="240" height="46" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="450" y="131" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1f2328">S3 Raw Zone</text>
+
+<line x1="450" y1="149" x2="450" y2="177" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<rect x="120" y="180" width="660" height="330" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="450" y="206" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f2328">EMR Serverless (PySpark)</text>
+<text x="450" y="224" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#57606a">orchestrated by Airflow / MWAA, auto-stops when idle</text>
+
+<rect x="150" y="240" width="600" height="52" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<text x="450" y="262" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1f2328">1. Seven parallel validation jobs</text>
+<text x="450" y="279" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#57606a">schema, nulls, business rules -&gt; S3 validated zone</text>
+
+<line x1="450" y1="292" x2="450" y2="306" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<rect x="150" y="308" width="600" height="52" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<text x="450" y="330" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1f2328">2. Three parallel transformation jobs</text>
+<text x="450" y="347" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#57606a">customers, accounts, transactions -&gt; S3 staging zone</text>
+
+<line x1="450" y1="360" x2="450" y2="374" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<rect x="150" y="376" width="290" height="52" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<text x="295" y="398" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1f2328">3. Load Iceberg dimensions</text>
+<text x="295" y="415" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#57606a">create/replace, reference data</text>
+
+<rect x="460" y="376" width="290" height="52" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<text x="605" y="398" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1f2328">4. MERGE INTO fact_transactions</text>
+<text x="605" y="415" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#57606a">upsert by transaction_id</text>
+
+<line x1="450" y1="428" x2="450" y2="442" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<rect x="150" y="444" width="600" height="52" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<text x="450" y="466" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1f2328">5. Four parallel analytics jobs</text>
+<text x="450" y="483" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#57606a">branch, risk, merchant spend, balance summaries</text>
+
+<line x1="450" y1="510" x2="450" y2="538" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<rect x="270" y="541" width="360" height="56" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="450" y="565" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f2328">Glue Data Catalog</text>
+<text x="450" y="583" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#57606a">Iceberg tables, warehouse on S3</text>
+
+<line x1="450" y1="597" x2="450" y2="625" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<rect x="270" y="628" width="360" height="56" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="450" y="652" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f2328">Amazon Athena</text>
+<text x="450" y="670" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#57606a">SQL analytics + validation queries</text>
+
+<line x1="60" y1="710" x2="840" y2="710" stroke="#d0d7de" stroke-dasharray="4 4"/>
+<text x="60" y="734" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#0969da">Correctness mechanism: Iceberg MERGE INTO on transaction_id, not time watermarks (contrast with the streaming project)</text>
+<text x="60" y="754" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">Runs once daily, end to end, per batch_date - not continuous</text>
+</svg>
