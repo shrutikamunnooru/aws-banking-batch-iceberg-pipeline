@@ -1,14 +1,33 @@
-# Banking Batch Iceberg Pipeline
+<div align="center">
+
+# 🏦 Banking Batch Iceberg Pipeline
+
+### An industry-style banking batch data engineering pipeline on AWS
 
 Industry-style banking batch data engineering project using Amazon S3, EMR Serverless, PySpark, Apache Airflow, Athena, AWS Glue Data Catalog, and Apache Iceberg tables.
 
-## Problem Statement
+<br>
+
+![AWS](https://img.shields.io/badge/AWS-Cloud-FF9900?style=for-the-badge&logo=amazonwebservices&logoColor=white)
+![EMR Serverless](https://img.shields.io/badge/EMR_Serverless-Spark-E25A1C?style=for-the-badge&logo=apachespark&logoColor=white)
+![PySpark](https://img.shields.io/badge/PySpark-Batch_Jobs-E25A1C?style=for-the-badge&logo=apachespark&logoColor=white)
+![Airflow](https://img.shields.io/badge/Apache_Airflow-MWAA-017CEE?style=for-the-badge&logo=apacheairflow&logoColor=white)
+![Iceberg](https://img.shields.io/badge/Apache_Iceberg-ACID_Tables-1FA8C9?style=for-the-badge&logo=apacheiceberg&logoColor=white)
+![Athena](https://img.shields.io/badge/Amazon_Athena-SQL-232F3E?style=for-the-badge&logo=amazonaws&logoColor=white)
+
+</div>
+
+---
+
+## 🎯 Problem Statement
 
 A retail bank receives daily batch files from multiple source systems: core banking (customers), account master, card and transaction processing, merchant reference, branch reference, and loan applications.
 
 This project builds a data lake pipeline that validates raw files, transforms them into clean business entities, maintains curated Iceberg tables on S3 with incremental transaction upserts, and exposes analytics-ready data through Athena — all orchestrated daily by Airflow.
 
-## Services Used
+---
+
+## 🛠️ Services Used
 
 | Service | Purpose |
 |---|---|
@@ -20,7 +39,9 @@ This project builds a data lake pipeline that validates raw files, transforms th
 | Apache Iceberg | ACID table format for tables stored on S3 |
 | AWS Glue Data Catalog | Metadata catalog for Iceberg tables |
 
-## Architecture
+---
+
+## 🧠 Architecture
 
 ![Architecture diagram](docs/architecture.svg)
 
@@ -40,11 +61,15 @@ flowchart LR
     C --> L["S3 logs and Athena results"]
 ```
 
-## Dataset Design
+---
+
+## 📊 Dataset Design
 
 The generator (`data_generator/generate_banking_data.py`) creates daily banking batch files: `customers.csv`, `accounts.csv`, `transactions.csv`, `merchants.csv`, `branches.csv`, `cards.csv`, `loan_applications.csv`. Default volume: 100,000 customers, 150,000 accounts, 1,000,000 transactions, 10,000 merchants, 1,000 branches, 50,000 loan applications (all CLI flags, so it scales down for quick tests).
 
-## S3 Layout
+---
+
+## 🗂️ S3 Layout
 
 ```text
 s3://<bucket-name>/banking/
@@ -57,7 +82,9 @@ s3://<bucket-name>/banking/
 └── athena-results/
 ```
 
-## Pipeline Flow
+---
+
+## 🔄 Pipeline Flow
 
 1. Daily raw CSVs land in `banking/raw/batch_date=<date>/`.
 2. Airflow checks all required raw files exist, then submits jobs to an existing EMR Serverless Spark application.
@@ -67,7 +94,9 @@ s3://<bucket-name>/banking/
 6. Four analytics summary jobs run in parallel, followed by Athena validation queries.
 7. The EMR Serverless application auto-stops after its idle timeout.
 
-## Airflow DAG Shape
+---
+
+## 🌬️ Airflow DAG Shape
 
 ```text
 start
@@ -83,7 +112,9 @@ start
   -> end
 ```
 
-## Setup Overview
+---
+
+## ⚙️ Setup Overview
 
 Full step-by-step console instructions are in [`docs/SETUP.md`](docs/SETUP.md) if you want to reproduce this exactly. Short version:
 
@@ -98,7 +129,9 @@ Full step-by-step console instructions are in [`docs/SETUP.md`](docs/SETUP.md) i
 
 You can also test a single EMR Serverless job manually before running the full DAG — see `scripts/submit_emr_job_examples.sh`.
 
-## Iceberg Merge Logic
+---
+
+## 🧊 Iceberg Merge Logic
 
 The transaction fact job reads daily transformed transactions and runs:
 
@@ -112,7 +145,9 @@ WHEN NOT MATCHED THEN INSERT ...
 
 This matters for banking because transaction records can arrive again with updated status — `PENDING` to `SUCCESS`, `SUCCESS` to `REVERSED`, fraud-flag updates after risk checks, or late-arriving corrections from source systems. Plain Parquet only supports append or full overwrite; Iceberg's `MERGE INTO` gives row-level upserts keyed on `transaction_id`.
 
-## Validate In Athena
+---
+
+## 🔍 Validate In Athena
 
 ```sql
 SELECT COUNT(*) FROM banking_iceberg_db.fact_transactions;
@@ -127,7 +162,9 @@ ORDER BY total_amount DESC LIMIT 20;
 
 More queries: `sql/athena_validation_queries.sql`, `sql/sample_business_queries.sql`.
 
-## Deployment Evidence
+---
+
+## 📸 Deployment Evidence
 
 Screenshots from an actual end-to-end run of this pipeline, deployed and validated on real AWS infrastructure.
 
@@ -153,17 +190,38 @@ Screenshots from an actual end-to-end run of this pipeline, deployed and validat
 
 **Athena validation queries against the curated Iceberg tables:**
 
+<table>
+<tr>
+<td width="50%">
+
 ![Fact transactions count](screenshots/06-athena-fact-transactions-count.png)
+
+</td>
+<td width="50%">
 
 ![Fact transactions sample rows](screenshots/07-athena-fact-transactions-sample.png)
 
+</td>
+</tr>
+<tr>
+<td width="50%">
+
 ![Customer risk summary](screenshots/08-athena-customer-risk-summary.png)
+
+</td>
+<td width="50%">
 
 ![Daily branch summary](screenshots/09-athena-daily-branch-summary.png)
 
+</td>
+</tr>
+</table>
+
 ![Merchant spend summary](screenshots/10-athena-merchant-spend-summary.png)
 
-## PySpark Job Summary
+---
+
+## 🧩 PySpark Job Summary
 
 | Job | Purpose |
 |---|---|
@@ -175,15 +233,9 @@ Screenshots from an actual end-to-end run of this pipeline, deployed and validat
 | `merge_transactions_iceberg.py` | Performs Iceberg `MERGE INTO` for transaction fact table |
 | `build_analytics_tables.py` | Builds summary Iceberg tables for Athena reporting |
 
-## Demo Talking Points
+---
 
-- S3 is used as a multi-zone data lake (raw, validated, staging, curated).
-- EMR Serverless removes cluster management and runs Spark on demand, paying only for job execution time.
-- Airflow demonstrates production-style orchestration with parallel and sequential tasks.
-- Iceberg brings ACID table behavior to S3, and `MERGE INTO` supports real banking correction scenarios.
-- Athena provides serverless SQL access to curated tables, backed by a single Glue Data Catalog shared across compute engines.
-
-## Troubleshooting
+## 🩺 Troubleshooting
 
 **EMR job fails with an Iceberg catalog error** — confirm the Spark submit parameters include all four Iceberg configs: `spark.sql.extensions`, `spark.sql.catalog.glue_catalog`, `catalog-impl`, and `io-impl`. Without these, Spark treats the table as plain Hive and `MERGE INTO` isn't available.
 
