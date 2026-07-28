@@ -114,23 +114,6 @@ start
 
 ---
 
-## ⚙️ Setup Overview
-
-Full step-by-step console instructions are in [`docs/SETUP.md`](docs/SETUP.md) if you want to reproduce this exactly. Short version:
-
-1. **S3 bucket** — create one bucket, region `us-east-1`, with the `banking/{raw,validated,staging,curated,scripts,logs,athena-results}` prefixes.
-2. **Generate + upload data** — `python data_generator/generate_banking_data.py --output-dir sample_data/generated --batch-date <date>`, then `aws s3 sync` the output to `banking/raw/batch_date=<date>/`.
-3. **IAM role** — create `EMRServerlessBankingJobRole`, trusted by `emr-serverless.amazonaws.com`, with S3/Glue/Athena/logs permissions.
-4. **Glue database** — create `banking_iceberg_db` (the PySpark jobs also run `CREATE DATABASE IF NOT EXISTS`, so this step is optional).
-5. **Athena** — set the query result location to `s3://<bucket-name>/banking/athena-results/`, select database `banking_iceberg_db`.
-6. **EMR Serverless application** — create manually from the console (Spark, `emr-7.13.0`, auto-start/auto-stop enabled). The DAG only submits jobs to this existing application — it never calls `emr-serverless:CreateApplication` itself, keeping that permission out of the MWAA execution role.
-7. **Upload PySpark jobs** — `./scripts/upload_project_to_s3.sh <bucket-name>`.
-8. **Airflow/MWAA** — upload `airflow/dags/banking_batch_iceberg_dag.py` to the DAGs folder, set 6 Airflow Variables (`BANKING_AWS_CONN_ID`, `BANKING_AWS_REGION`, `BANKING_BUCKET`, `BANKING_GLUE_DB`, `BANKING_EMR_APPLICATION_ID`, `BANKING_EMR_JOB_ROLE_ARN`), grant the MWAA execution role EMR Serverless + `iam:PassRole` permissions (see `docs/` for the exact policy), enable the DAG, and trigger it with `{"batch_date": "<date>"}` to avoid timezone ambiguity between the trigger time and the logical date.
-
-You can also test a single EMR Serverless job manually before running the full DAG — see `scripts/submit_emr_job_examples.sh`.
-
----
-
 ## 🧊 Iceberg Merge Logic
 
 The transaction fact job reads daily transformed transactions and runs:
